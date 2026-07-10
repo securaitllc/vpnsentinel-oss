@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign in — VPN Login Sentinel</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  <link href="/vendor/fonts/poppins.css" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20260614u" />
+  <style>
+    /* Login screen — Materialize-style auth card. Scoped here so the shared stylesheet stays untouched. */
+    .login-body { background:
+      radial-gradient(1100px 600px at 85% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 55%),
+      var(--bg); }
+    .login-card { width: 408px; max-width: calc(100vw - 32px); padding: 40px 38px; border-radius: 16px;
+      text-align: left; gap: 0; }
+    .login-head { text-align: center; margin-bottom: 24px; }
+    .login-head img { width: 52px; height: 52px; margin: 0 auto 12px; display: block; }
+    .login-title { font-size: 27px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+    .login-head .sub { color: var(--text); font-size: 14px; margin: 12px 0 0; }
+    .login-head .sub-2 { color: var(--muted); font-size: 13px; margin: 3px 0 0; }
+    .login-field { display: block; margin-bottom: 16px; }
+    .login-field > span { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 0 0 6px; }
+    .login-card input { width: 100%; box-sizing: border-box; background: var(--panel2); color: var(--text);
+      border: 1px solid var(--line); border-radius: 10px; padding: 12px 13px; font-size: 14px; }
+    .login-card input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
+    .login-card .btn-primary { width: 100%; padding: 12px; border-radius: 10px; font-weight: 600; margin-top: 4px; }
+    .login-err { color: var(--red); font-size: 13px; min-height: 18px; margin: 8px 0 0; }
+  </style>
+</head>
+<body class="login-body">
+  <form id="loginForm" class="login-card">
+    <div class="login-head">
+      <img src="/logo.svg" alt="" />
+      <div class="login-title">VPN Sentinel</div>
+      <p class="sub">Sign in to the VPN threat console</p>
+      <p class="sub-2">Authorized personnel only</p>
+    </div>
+
+    <label class="login-field"><span>Username</span>
+      <input id="username" name="username" placeholder="Username" autocomplete="username" required /></label>
+    <label class="login-field"><span>Password</span>
+      <input id="password" name="password" type="password" placeholder="Password"
+             autocomplete="current-password" required /></label>
+
+    <button class="btn btn-primary" type="submit" title="Sign in with the username and password above">Sign in</button>
+    <p id="err" class="login-err"></p>
+  </form>
+
+  <!-- Shown after sign-in when MustChangePassword is set. -->
+  <form id="changeForm" class="login-card" style="display:none">
+    <div class="login-head">
+      <img src="/logo.svg" alt="" />
+      <div class="login-title">VPN Sentinel</div>
+      <p class="sub">Set a new password</p>
+      <p class="sub-2">You must change it before continuing</p>
+    </div>
+    <label class="login-field"><span>New password</span>
+      <input id="newpw" type="password" placeholder="New password (min 10 characters)"
+             autocomplete="new-password" required /></label>
+    <label class="login-field"><span>Confirm password</span>
+      <input id="newpw2" type="password" placeholder="Confirm new password"
+             autocomplete="new-password" required /></label>
+    <button class="btn btn-primary" type="submit" title="Save your new password and continue">Save &amp; continue</button>
+    <p id="cerr" class="login-err"></p>
+  </form>
+  <footer class="login-foot muted">&copy; 2026 VPN Sentinel &middot; All rights reserved.
+    <span id="appVersion" class="muted"></span></footer>
+  <script src="tooltip.js?v=20260619e"></script>
+  <script src="login.js?v=20260627b"></script>
+</body>
+</html>

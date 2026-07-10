@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="VPN Sentinel">
+  <defs>
+    <linearGradient id="vsg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4d8bff"/>
+      <stop offset="1" stop-color="#7b6cf0"/>
+    </linearGradient>
+  </defs>
+  <path d="M16 2.2 4.5 6.6v7.6c0 6.9 4.9 11.9 11.5 15.4 6.6-3.5 11.5-8.5 11.5-15.4V6.6L16 2.2Z" fill="url(#vsg)"/>
+  <path d="M10.8 16.4l3.6 3.6L21.4 13" fill="none" stroke="#fff" stroke-width="2.6"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

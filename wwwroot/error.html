@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Error — VPN Login Sentinel</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  <link href="/vendor/fonts/poppins.css" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20260626h" />
+  <style>
+    /* Error screen — mirrors the login card. Scoped here so the shared stylesheet stays untouched. */
+    .err-body { min-height: 100vh; display: flex; align-items: center; justify-content: center; background:
+      radial-gradient(1100px 600px at 85% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 55%),
+      var(--bg); }
+    .err-card { width: 460px; max-width: calc(100vw - 32px); padding: 44px 40px; border-radius: 16px;
+      background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); text-align: center; }
+    .err-code { font-size: 76px; font-weight: 800; letter-spacing: -.03em; line-height: 1;
+      color: var(--accent); }
+    .err-title { font-size: 22px; font-weight: 700; margin: 14px 0 0; color: var(--text); }
+    .err-msg { color: var(--muted); font-size: 14px; margin: 10px 0 0; line-height: 1.5; }
+    .err-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
+    .err-actions .btn { padding: 11px 20px; border-radius: 10px; font-weight: 600; text-decoration: none; }
+    .err-foot { color: var(--muted); font-size: 12px; margin-top: 26px; }
+  </style>
+</head>
+<body class="err-body">
+  <main class="err-card" role="alert">
+    <div class="err-code" id="errCode">404</div>
+    <h1 class="err-title" id="errTitle">Page not found</h1>
+    <p class="err-msg" id="errMsg">The page you’re looking for doesn’t exist or may have moved.</p>
+    <div class="err-actions">
+      <a class="btn btn-primary" href="/">Back to dashboard</a>
+      <a class="btn btn-ghost" href="/login" id="errSignIn" style="display:none">Sign in</a>
+    </div>
+    <p class="err-foot">&copy; 2026 VPN Sentinel &middot; Defense-in-depth threat feed</p>
+  </main>
+  <script>
+    // Status code is passed by the server's status-code-pages middleware as ?code=NNN.
+    (() => {
+      const code = parseInt(new URLSearchParams(location.search).get("code"), 10) || 404;
+      const MAP = {
+        400: ["Bad request", "That request wasn’t valid. Check the address and try again."],
+        401: ["Sign in required", "You need to sign in to view this page.", true],
+        403: ["Access denied", "You don’t have permission to view this page. Ask an admin if you need access.", true],
+        404: ["Page not found", "The page you’re looking for doesn’t exist or may have moved."],
+        500: ["Something went wrong", "The server hit an unexpected error. Try again in a moment."],
+      };
+      const [title, msg, signIn] = MAP[code] || ["Something went wrong", "An unexpected error occurred."];
+      document.getElementById("errCode").textContent = code;
+      document.getElementById("errTitle").textContent = title;
+      document.getElementById("errMsg").textContent = msg;
+      if (signIn) document.getElementById("errSignIn").style.display = "";
+      document.title = code + " " + title + " — VPN Login Sentinel";
+    })();
+  </script>
+</body>
+</html>

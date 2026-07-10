@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VPN Login Sentinel — Offender Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  <link href="/vendor/fonts/poppins.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/vendor/boxicons/css/boxicons.min.css" />
+  <link rel="stylesheet" href="/vendor/flag-icons/css/flag-icons.min.css" />
+  <link rel="stylesheet" href="styles.css?v=20260704b" />
+  <link rel="stylesheet" href="/vendor/flatpickr/flatpickr.min.css" />
+  <!-- defer: download in parallel, execute in order after HTML parse — unblocks first paint. -->
+  <script defer src="/vendor/flatpickr/flatpickr.min.js"></script>
+  <script defer src="/vendor/chart/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app">
+
+    <aside class="sidebar">
+      <div class="side-brand"><img src="/logo.svg" class="logo-img" alt="" /><span class="brand-name">VPN Sentinel</span></div>
+
+      <div class="side-sec">Monitor</div>
+      <nav class="side-nav">
+        <button class="nav-item active" id="navDashboard" title="You are here — the offender dashboard">
+          <span class="ni-ico"><i class="bx bx-grid-alt"></i></span> Dashboard</button>
+        <button class="nav-item" id="watchBtn" title="Show only IPs you have starred onto the watchlist">
+          <span class="ni-ico"><i class="bx bx-star"></i></span> Watchlist</button>
+        <button class="nav-item" id="auditBtn" title="View the recent feed and analyst action history">
+          <span class="ni-ico"><i class="bx bx-history"></i></span> Audit log</button>
+        <button class="nav-item" id="reviewBtn" title="IPs auto-unblocked on a clean reputation result despite hostile behavior (fast-lane / high risk) — review these">
+          <span class="ni-ico"><i class="bx bx-error"></i></span> Review unblocks</button>
+        <button class="nav-item" id="feedBtn" aria-expanded="false" aria-controls="feedAcc"
+                title="Show the plain-text feeds the FortiGate connectors poll">
+          <span class="ni-ico"><i class="bx bx-rss"></i></span> Threat feeds
+          <i class="bx bx-chevron-down feed-caret" aria-hidden="true"></i></button>
+        <div class="feed-acc" id="feedAcc" hidden>
+          <div class="feed-row" data-feed="/feed/blocklist.txt">
+            <span class="feed-row-ico block"><i class="bx bx-block"></i></span>
+            <span class="feed-row-label">Block feed</span>
+            <button class="feed-act" data-act="open" title="Open feed"><i class="bx bx-link-external"></i></button>
+            <button class="feed-act feed-copy" data-act="copy" title="Copy URL"><i class="bx bx-copy"></i></button>
+          </div>
+          <div class="feed-row" data-feed="/feed/allowlist-ip.txt">
+            <span class="feed-row-ico allow"><i class="bx bx-check-shield"></i></span>
+            <span class="feed-row-label">IP allowlist</span>
+            <button class="feed-act" data-act="open" title="Open feed"><i class="bx bx-link-external"></i></button>
+            <button class="feed-act feed-copy" data-act="copy" title="Copy URL"><i class="bx bx-copy"></i></button>
+          </div>
+        </div>
+        <button class="nav-item" id="refreshBtn" title="Reload all dashboard data now">
+          <span class="ni-ico"><i class="bx bx-revision"></i></span> Refresh</button>
+      </nav>
+
+      <div class="side-sec">Data sources</div>
+      <div id="fazHealth" class="faz-health unknown" title="FortiAnalyzer harvest status">
+        <span class="fh-dot"></span><span class="fh-text">FortiAnalyzer — checking…</span>
+      </div>
+      <div class="side-actions">
+        <button id="harvestBtn" class="menu-item" title="Pull the newest failed SSL-VPN logins from FortiAnalyzer right now">
+          <span class="mi-ico"><i class="bx bx-cloud-download"></i></span><span class="mi-text">
+            <span class="mi-title">Harvest now</span>
+            <span class="mi-desc">Pull the latest failed logins from FortiAnalyzer</span></span></button>
+        <button id="liveBtn" class="menu-item active" title="Toggle automatic dashboard refresh every 30 seconds">
+          <span class="mi-ico"><i class="bx bx-time-five"></i></span><span class="mi-text">
+            <span class="mi-title">Live auto-refresh</span>
+            <span class="mi-desc">Reload the dashboard automatically every 30s</span></span></button>
+      </div>
+
+      <div class="side-sec">Exports &amp; reports</div>
+      <div class="side-actions">
+        <button id="pdfBtn" class="menu-item" title="Generate a management PDF report for the selected time range">
+          <span class="mi-ico"><i class="bx bx-file"></i></span><span class="mi-text">
+            <span class="mi-title">PDF report</span>
+            <span class="mi-desc">Management summary for the current time range</span></span></button>
+        <button id="csvBtn" class="menu-item" title="Download the currently filtered offenders as a CSV file">
+          <span class="mi-ico"><i class="bx bx-download"></i></span><span class="mi-text">
+            <span class="mi-title">Export CSV</span>
+            <span class="mi-desc">Download the filtered offender list as CSV</span></span></button>
+      </div>
+
+      <!-- Admin-only; revealed in initUser -->
+      <div id="devBlock" style="display:none">
+        <div class="side-sec">Developer · Admin only</div>
+        <div class="side-actions">
+          <button id="seedBtn" class="menu-item" title="Load fake sample data for UI testing — Admin only, does NOT contact FortiAnalyzer">
+            <span class="mi-ico"><i class="bx bx-leaf"></i></span><span class="mi-text">
+              <span class="mi-title">Seed demo data</span>
+              <span class="mi-desc">Fake test data for the UI — not real offenders</span></span></button>
+        </div>
+      </div>
+
+      <div class="side-spacer"></div>
+
+      <div class="side-sec side-ver" title="Running build">VPN Sentinel <span class="app-version"></span></div>
+
+      <div class="side-foot">
+        <button id="who" class="userchip" title="Signed-in user"></button>
+        <button id="logoutBtn" class="nav-item signout" title="Sign out and return to the login page">
+          <span class="ni-ico"><i class="bx bx-log-out"></i></span> Sign out</button>
+      </div>
+    </aside>
+
+    <main class="content">
+
+      <header class="content-top">
+        <div class="search" title="Search by IP, country code, AS number, ISP, firewall name (3+), or attempted username (3+)">
+          <span class="search-ico" aria-hidden="true"><i class="bx bx-search"></i></span>
+          <input id="searchIp" placeholder="Search IP, ASN, ISP, firewall, or user…"
+                 aria-label="Search by IP, country code, AS number, ISP, or username"
+                 title="IP → status lookup · else free-text search across ASN / ISP / firewall / username" autocomplete="off" />
+          <button id="searchBtn" class="search-go" title="Search">Find</button>
+          <div id="searchSuggest" class="search-suggest" hidden></div>
+        </div>
+
+        <!-- Plain <select>s — enhanceSelect() in app.js upgrades each into the shared icon-dropdown at load. -->
+        <select id="rangeSel" data-drop-icon="bx-time-five" title="Limit every chart and table to this time window">
+          <option value="5m">Last 5 minutes</option>
+          <option value="15m">Last 15 minutes</option>
+          <option value="30m">Last 30 minutes</option>
+          <option value="1h">Last hour</option>
+          <option value="8h">Last 8 hours</option>
+          <option value="12h">Last 12 hours</option>
+          <option value="24h" selected>Last 24 hours</option>
+          <option value="7d">Last 7 days</option>
+          <option value="30d">Last 30 days</option>
+          <option value="1y">Last year</option>
+          <option value="all">All time</option>
+        </select>
+
+        <!-- Custom date range: retractable to save space; click the calendar to expand. -->
+        <div class="retract" data-retract="range">
+          <button type="button" class="retract-toggle rt-filter" id="rangeRetractBtn" aria-expanded="false"
+                  title="Custom date range filter" aria-label="Toggle custom date range filter">
+            <i class="bx bx-calendar"></i>
+          </button>
+          <div class="daterange retract-body" title="Scope every chart and table to a custom date range">
+            <input type="text" id="fromDate" placeholder="From" autocomplete="off" aria-label="Custom range start date" title="Start date for a custom time range" />
+            <span class="dr-sep" aria-hidden="true">→</span>
+            <input type="text" id="toDate" placeholder="To" autocomplete="off" aria-label="Custom range end date" title="End date for a custom time range" />
+            <button id="applyDates" class="btn" title="Apply this custom date range to every chart and table">Apply</button>
+          </div>
+        </div>
+
+        <span class="ct-spacer"></span>
+
+        <!-- Allowlist: retractable; click the green + to expand. -->
+        <div class="retract" data-retract="allow">
+          <button type="button" class="retract-toggle rt-green" id="allowRetractBtn" aria-expanded="false"
+                  title="Allowlist an IP / CIDR (never block)" aria-label="Toggle allowlist input">
+            <i class="bx bx-plus"></i>
+          </button>
+          <div class="allowlist-inline retract-body" title="Allowlist an IP or CIDR — added to the IP allowlist (never blocked)">
+            <span class="al-ico" aria-hidden="true"><i class="bx bx-plus"></i></span>
+            <input id="allowIp" placeholder="Allow IP / CIDR…" aria-label="IP or CIDR to allowlist"
+                   title="IP or CIDR → added to the IP allowlist" />
+            <input id="allowReason" placeholder="reason…" aria-label="Reason" autocomplete="off"
+                   title="Why is this allowlisted? Stored with the entry." />
+            <button id="allowBtn" class="btn btn-green" title="Allowlist this IP or CIDR (never blocked)">Add</button>
+          </div>
+        </div>
+
+        <!-- Deny: retractable; click the red block icon to expand. -->
+        <div class="retract" data-retract="deny">
+          <button type="button" class="retract-toggle rt-red" id="denyRetractBtn" aria-expanded="false"
+                  title="Deny an IP (block now)" aria-label="Toggle deny input">
+            <i class="bx bx-block"></i>
+          </button>
+          <div class="deny-inline retract-body" title="Block an IP immediately — added to the block feed the FortiGate pulls">
+            <span class="dn-ico" aria-hidden="true"><i class="bx bx-block"></i></span>
+            <input id="denyIp" placeholder="Block IP…" aria-label="IP to block"
+                   title="IP → block feed (6 months)" />
+            <input id="denyReason" placeholder="reason…" aria-label="Reason" autocomplete="off"
+                   title="Why is this blocked? Stored with the entry." />
+            <button id="denyBtn" class="btn btn-red" title="Block this IP now and publish it to the threat feed">Block</button>
+          </div>
+        </div>
+
+        <button id="themeToggle" class="theme-toggle" title="Toggle day / night" aria-label="Toggle day / night">
+          <i class="bx bx-moon"></i>
+        </button>
+      </header>
+
+      <div id="capture">
+        <section class="cards" id="cards"></section>
+
+        <!-- Panels draggable by the ⠿ grip. -->
+        <div id="panels">
+
+          <section class="panel" data-panel="timeseries" draggable="true">
+            <div class="panel-head"><h2><span class="grip">⠿</span> Failed logins over time</h2>
+              <span id="tsStats" class="ts-stats"></span></div>
+            <div class="chart-wrap"><canvas id="tsChart" role="img" aria-label="Failed logins over time"></canvas></div>
+          </section>
+
+          <section class="panel" data-panel="asns" draggable="true">
+            <div class="panel-head"><h2><span class="grip">⠿</span> Top offending ASNs</h2>
+              <select class="topn" data-topn="asns" title="How many to show">
+                <option value="3">Top 3</option><option value="5">Top 5</option>
+                <option value="10">Top 10</option><option value="all">All</option></select></div>
+            <div id="asnBars" class="bars"></div>
+          </section>
+
+          <section class="panel" data-panel="usernames" draggable="true">
+            <div class="panel-head"><h2><span class="grip">⠿</span> <i class="bx bx-target-lock"></i> Targeted accounts &amp; <i class="bx bx-globe"></i> Top countries</h2>
+              <select class="topn" data-topn="usernames" title="How many to show in both lists">
+                <option value="3">Top 3</option><option value="5">Top 5</option>
+                <option value="10">Top 10</option><option value="all">All</option></select></div>
+            <div class="combo-cols">
+              <div class="combo-col">
+                <div class="combo-sub">Most-targeted accounts<button id="accountsAll" class="sub-link" title="Open the full targeted-accounts list — search by username, see each account's top source IP &amp; firewall, export to CSV">view all &amp; export →</button></div>
+                <div id="usernames" class="intel-list combo"></div>
+              </div>
+              <div class="combo-col">
+                <div class="combo-sub">Top countries</div>
+                <div id="ccList" class="intel-list combo"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" data-panel="isps" draggable="true">
+            <div class="panel-head"><h2><span class="grip">⠿</span> <i class="bx bx-buildings"></i> Top ISPs / hosting</h2>
+              <select class="topn" data-topn="isps" title="How many to show">
+                <option value="3">Top 3</option><option value="5">Top 5</option>
+                <option value="10">Top 10</option><option value="all">All</option></select></div>
+            <div class="table-wrap fill">
+              <table id="ispTable"><thead><tr>
+                <th class="sortable" data-isort="isp">ISP / hosting provider</th>
+                <th class="num sortable" data-isort="ips">IPs</th>
+                <th class="num sortable" data-isort="failures">Failures</th>
+              </tr></thead><tbody></tbody></table>
+            </div>
+          </section>
+
+          <section class="panel" data-panel="trends" draggable="true">
+            <div class="panel-head"><h2><span class="grip">⠿</span> <i class="bx bx-trending-up"></i> Spiking ASNs / countries</h2>
+              <select class="topn" data-topn="trends" title="How many to show">
+                <option value="3">Top 3</option><option value="5">Top 5</option>
+                <option value="10">Top 10</option><option value="all">All</option></select></div>
+            <div id="trends" class="intel-list"></div>
+          </section>
+
+          <section class="panel" data-panel="firewalls" draggable="true">
+            <div class="panel-head"><h2><span class="grip">⠿</span> <i class="bx bx-shield-quarter"></i> Firewalls — most hits</h2>
+              <select class="topn" data-topn="firewalls" title="How many to show">
+                <option value="3">Top 3</option><option value="5">Top 5</option>
+                <option value="10">Top 10</option><option value="all">All</option></select></div>
+            <div id="fwBars" class="bars"></div>
+          </section>
+
+          <section class="panel" data-panel="offenders" draggable="true">
+            <div class="panel-head">
+              <h2><span class="grip">⠿</span> Offenders</h2>
+              <div class="panel-head-r">
+                <span id="rowCount" class="muted"></span>
+                <select class="topn" data-topn="offenders" title="How many rows to show">
+                  <option value="25">Top 25</option><option value="50">Top 50</option>
+                  <option value="100">Top 100</option><option value="all">All</option></select>
+              </div>
+            </div>
+            <div id="bulkBar" class="bulkbar" hidden>
+              <span id="bulkCount" class="muted"></span>
+              <button class="btn btn-red" data-bulk="deny" title="Block all selected IPs"><i class="bx bx-block"></i> Block</button>
+              <button class="btn btn-green" data-bulk="unblock" title="Unblock all selected IPs"><i class="bx bx-check"></i> Unblock</button>
+              <button class="btn btn-green" data-bulk="allowlist" title="Allowlist all selected IPs"><i class="bx bx-list-plus"></i> Allowlist</button>
+              <button class="btn" data-bulk="watch" title="Watch all selected IPs"><i class="bx bx-star"></i> Watch</button>
+              <button class="btn" id="bulkEnrich" title="Run geo/ASN + AbuseIPDB reputation enrichment on every selected IP"><i class="bx bx-search-alt"></i> Enrich &amp; lookup</button>
+              <button class="btn btn-ghost" id="bulkClear" aria-label="Clear selection" title="Clear selection"><i class="bx bx-x"></i></button>
+            </div>
+            <div class="table-wrap">
+              <table id="offTable">
+                <thead>
+                  <tr>
+                    <th class="selcol"><input type="checkbox" id="selAll" aria-label="Select all rows" /></th>
+                    <th data-k="isWatched" scope="col" tabindex="0" aria-sort="none" aria-label="Watched, sortable"><i class="bx bx-star"></i></th>
+                    <th data-k="riskScore" class="num" scope="col" tabindex="0" aria-sort="none">Risk</th>
+                    <th data-k="ipAddress" scope="col" tabindex="0" aria-sort="none">IP</th>
+                    <th data-k="totalFailures" class="num" scope="col" tabindex="0" aria-sort="none">Failures</th>
+                    <th data-k="distinctDays" class="num" scope="col" tabindex="0" aria-sort="none">Days</th>
+                    <th data-k="tags" scope="col" tabindex="0" aria-sort="none">Tags</th>
+                    <th data-k="status" scope="col" tabindex="0" aria-sort="none">Status</th>
+                    <th data-k="lastSeen" scope="col" tabindex="0" aria-sort="none">Last seen</th>
+                    <th data-k="countryCode" scope="col" tabindex="0" aria-sort="none">CC</th>
+                    <th data-k="firewalls" scope="col" tabindex="0" aria-sort="none">Firewall</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+
+        </div>
+      </div>
+
+      <footer class="foot muted">
+        &copy; 2026 VPN Sentinel &middot; All rights reserved.
+        <span class="foot-sub">Defense-in-depth threat feed &middot; Unauthorized use prohibited.</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Import modal -->
+
+  <!-- Drilldown modal -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="mTitle">IP detail</h2>
+        <div class="mh-right">
+          <button id="mBack" class="btn btn-ghost modal-back" hidden title="Back to the previous view" aria-label="Back"><i class="bx bx-arrow-back"></i></button>
+          <button id="mClose" class="btn btn-red" aria-label="Close panel" title="Close this panel"><i class="bx bx-x"></i></button>
+        </div>
+      </div>
+      <div id="mBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script defer src="tooltip.js?v=20260623a"></script>
+  <script defer src="import-progress.js?v=20260627a"></script>
+  <script defer src="list-import-progress.js?v=20260627a"></script>
+  <script defer src="backfill-progress.js?v=20260625a"></script>
+  <script defer src="consolidate-progress.js?v=20260625b"></script>
+  <script defer src="bulkip-progress.js?v=20260625b"></script>
+  <script defer src="enrichall-progress.js?v=20260629c"></script>
+  <script defer src="enrich-progress.js?v=20260614u"></script>
+  <script defer src="dropdown.js?v=20260626a"></script>
+  <script defer src="app.js?v=20260708b"></script>
+</body>
+</html>

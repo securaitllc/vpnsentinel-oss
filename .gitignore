@@ -1,0 +1,33 @@
+# Build output
+bin/
+obj/
+
+# Visual Studio / Rider user-specific files
+*.user
+*.suo
+.vs/
+
+# Runtime data — NOT source. The SQLite DB (large), DataProtection key ring (sensitive,
+# decrypts stored secrets), generated feed files/archives, and ad-hoc backups all live here.
+App_Data/
+*.db
+*.db-shm
+*.db-wal
+*.pfx
+
+# Local / environment-specific config and secrets
+appsettings.Development.json
+appsettings.Production.json
+appsettings.Local.json
+.env
+
+# Logs
+*.log
+publish/
+*.zip
+_db_backups/
+publish-win/
+.playwright-mcp/
+
+# Local handoff/secrets notes — never publish
+*.local.md

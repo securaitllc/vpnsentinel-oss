@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>VpnSentinel</RootNamespace>
+    <UserSecretsId>vpn-sentinel-secrets</UserSecretsId>
+    <!-- Single internal instance, low concurrency: Workstation GC (concurrent) instead of the ASP.NET
+         default Server GC. Server GC reserves a managed heap PER CPU core and holds ~1 GB resident on this
+         box; Workstation keeps it to a few hundred MB and returns memory to the OS. Big memory drop on the
+         server + dev with no meaningful throughput cost for this workload. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+    <!-- Test projects live under tests/ inside this dir; keep them out of the app's default globs. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests/**</DefaultItemExcludes>
+    <!-- App serves wwwroot directly via UseStaticFiles; it has no Razor Class Library /
+         Blazor assets, so the StaticWebAssets manifest is unused. A stale/relative entry in
+         VpnSentinel.staticwebassets.runtime.json makes CreateBuilder throw
+         "The path must be absolute." in Development. Disable manifest generation to kill it. -->
+    <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
+  </PropertyGroup>
+  
+  <PropertyGroup>
+    <!-- Version is derived from git tags by MinVer (PackageReference below) — no manual edits.
+         Release  : tag a commit  git tag v4.6.0   -> version 4.6.0
+         In-dev   : commits AFTER the latest tag auto-bump the patch with a pre-release height,
+                    e.g. 4.6.1-alpha.0.3 (3 commits past v4.6.0). Bump minor/major by tagging
+                    v4.7.0 / v5.0.0. MinVerTagPrefix 'v' means tags look like vX.Y.Z. -->
+    <MinVerTagPrefix>v</MinVerTagPrefix>
+    <Product>VPN Login Sentinel</Product>
+    <Company>VpnSentinel</Company>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.0" />
+    <PackageReference Include="CsvHelper" Version="33.0.1" />
+    <PackageReference Include="QuestPDF" Version="2024.12.3" />
+    <PackageReference Include="MinVer" Version="6.0.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- Safety net: the SQLite database (offender data) must NEVER ship in a release. Fail the publish if
+       App_Data or any *.db file lands in the publish output, so a hand-copied deploy can't overwrite the
+       live production database. -->
+  <Target Name="GuardNoDatabaseInPublish" AfterTargets="Publish">
+    <ItemGroup>
+      <_LeakedDb Include="$(PublishDir)**\App_Data\**" />
+      <_LeakedDb Include="$(PublishDir)**\*.db" />
+    </ItemGroup>
+    <Error Condition="'@(_LeakedDb)' != ''"
+           Text="Release output contains a database / App_Data — it must never ship. Offending: @(_LeakedDb)" />
+  </Target>
+
+</Project>

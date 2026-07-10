@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Administration — VPN Sentinel</title>
+  <!-- Apply saved theme before paint to avoid a flash. -->
+  <script>(function(){var v=localStorage.getItem("vps-theme")||"materialize";if(v==="auto"){v=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"materialize-dark":"materialize";}document.documentElement.dataset.theme=v;})();</script>
+  <!-- Mark embedded before paint when inside the Settings iframe. -->
+  <script>if(window.self!==window.top)document.documentElement.classList.add("embedded");</script>
+  <link href="/vendor/fonts/poppins.css" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  <link rel="stylesheet" href="/vendor/boxicons/css/boxicons.min.css" />
+  <link rel="stylesheet" href="styles.css?v=20260630a" />
+</head>
+<body>
+  <div class="app">
+
+    <aside class="sidebar">
+      <div class="side-brand"><img src="/logo.svg" class="logo-img" alt="" /><span class="brand-name">VPN Sentinel</span></div>
+
+      <a href="/" class="nav-item back-dash" title="Return to the offender dashboard">
+        <span class="ni-ico"><i class="bx bx-left-arrow-alt"></i></span> Back to Dashboard</a>
+
+      <div class="side-sec">Administration</div>
+      <nav class="side-nav">
+        <a href="#sec-conn" class="nav-item active" data-open="users" title="Accounts & roles"><span class="ni-ico"><i class="bx bx-group"></i></span> Users &amp; access</a>
+        <a href="#sec-conn" class="nav-item" data-open="faz" title="All configuration"><span class="ni-ico"><i class="bx bx-cog"></i></span> Settings</a>
+        <a href="#sec-conn" class="nav-item" data-open="data" title="Backfill & imports"><span class="ni-ico"><i class="bx bx-import"></i></span> Data</a>
+        <a href="#sec-conn" class="nav-item" data-open="maint" title="Maintenance"><span class="ni-ico"><i class="bx bx-wrench"></i></span> Maintenance</a>
+      </nav>
+
+      <div class="side-spacer"></div>
+
+      <div class="side-foot">
+        <span id="ts" class="clock"></span>
+        <button id="who" class="userchip" title="Signed-in user"></button>
+        <button id="logoutBtn" class="nav-item signout" title="Sign out and return to the login page">
+          <span class="ni-ico"><i class="bx bx-log-out"></i></span> Sign out</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="content-top">
+        <h1 class="page-title">Administration <span class="sub">· Admin only</span></h1>
+        <span class="ct-spacer"></span>
+        <select id="themeSel" class="themesel" aria-label="Colour theme" title="Choose a colour theme">
+          <option value="auto">🖥 Auto (system)</option>
+          <option value="materialize">🟣 Materialize</option>
+          <option value="materialize-dark">🌑 Materialize Dark</option>
+          <option value="noelle">🪙 Noelle (Wallet)</option>
+          <option value="noelle-dark">🌑 Noelle Dark (Wallet)</option>
+          <option value="light">☀️ Light (Feegram)</option>
+          <option value="dark">🌙 Dark (Feegram)</option>
+        </select>
+      </header>
+
+      <div class="admin-body">
+
+        <!-- Settings -->
+        <section class="admin-section" id="sec-conn">
+          <h3 class="admin-sec-title">Settings <span class="info-i" tabindex="0" data-tip="All deployment config: connections, enrichment, blocking and feed output. API keys are encrypted at rest and never returned to the browser. Changes apply on the next tick — no restart.">i</span></h3>
+          <p class="muted" style="margin-top:-4px">Everything this deployment needs — pick a card to configure it.</p>
+          <div class="conn-tiles">
+            <button class="conn-tile" data-conn="faz" title="Configure the FortiAnalyzer connection">
+              <span class="conn-tile-ico"><i class="bx bx-shield-quarter"></i></span>
+              <span class="conn-tile-main">
+                <span class="conn-tile-title">FortiAnalyzer</span>
+                <span class="conn-tile-sub" id="fazTileState">Loading…</span>
+              </span>
+              <span class="conn-tile-cta">Configure →</span>
+            </button>
+            <button class="conn-tile" data-conn="feed" title="Threat-feed output paths + dashboard URL">
+              <span class="conn-tile-ico"><i class="bx bx-broadcast"></i></span>
+              <span class="conn-tile-main">
+                <span class="conn-tile-title">Feed output &amp; paths</span>
+                <span class="conn-tile-sub" id="feedTileState">Loading…</span>
+              </span>
+              <span class="conn-tile-cta">Configure →</span>
+            </button>
+            <button class="conn-tile" data-conn="enr" title="Enrichment — free ip-api geo / ASN">
+              <span class="conn-tile-ico"><i class="bx bx-bulb"></i></span>
+              <span class="conn-tile-main">
+                <span class="conn-tile-title">Enrichment</span>
+                <span class="conn-tile-sub">Free ip-api geo / ASN</span>
+              </span>
+              <span class="conn-tile-cta">Configure →</span>
+            </button>
+            <button class="conn-tile" data-conn="rep" title="Reputation — AbuseIPDB">
+              <span class="conn-tile-ico"><i class="bx bx-bug-alt"></i></span>
+              <span class="conn-tile-main">
+                <span class="conn-tile-title">Reputation</span>
+                <span class="conn-tile-sub">AbuseIPDB</span>
+              </span>
+              <span class="conn-tile-cta">Configure →</span>
+            </button>
+            <button class="conn-tile" data-conn="block" title="Detection & blocking — block policy & sweep">
+              <span class="conn-tile-ico"><i class="bx bx-block"></i></span>
+              <span class="conn-tile-main">
+                <span class="conn-tile-title">Detection &amp; blocking</span>
+                <span class="conn-tile-sub">Block policy &amp; sweep</span>
+              </span>
+              <span class="conn-tile-cta">Configure →</span>
+            </button>
+            <button class="conn-tile" data-conn="users" title="Users & access — accounts and roles">
+              <span class="conn-tile-ico"><i class="bx bx-group"></i></span>
+              <span class="conn-tile-main">
+                <span class="conn-tile-title">Users &amp; access</span>
+                <span class="conn-tile-sub">Accounts &amp; roles</span>
+              </span>
+              <span class="conn-tile-cta">Manage →</span>
+            </button>
+            <button class="conn-tile" data-conn="data" title="Data — backfill & imports">
+              <span class="conn-tile-ico"><i class="bx bx-import"></i></span>
+              <span class="conn-tile-main">
+                <span class="conn-tile-title">Data</span>
+                <span class="conn-tile-sub">Backfill &amp; imports</span>
+              </span>
+              <span class="conn-tile-cta">Open →</span>
+            </button>
+            <button class="conn-tile" data-conn="maint" title="Maintenance — compact & reflag">
+              <span class="conn-tile-ico"><i class="bx bx-wrench"></i></span>
+              <span class="conn-tile-main">
+                <span class="conn-tile-title">Maintenance</span>
+                <span class="conn-tile-sub">Compact &amp; reflag</span>
+              </span>
+              <span class="conn-tile-cta">Open →</span>
+            </button>
+          </div>
+        </section>
+
+        <footer class="admin-foot muted">&copy; 2026 VPN Sentinel · All rights reserved.</footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- Connections modal: add connections via a .conn-nav-item + matching .conn-pane. -->
+  <div id="connModal" class="modal" hidden>
+    <div class="modal-card conn-modal-card">
+      <div class="modal-head">
+        <h2>Settings</h2>
+        <button id="connClose" class="btn btn-ghost" aria-label="Close" title="Close"><i class="bx bx-x"></i></button>
+      </div>
+      <div class="modal-body conn-modal-body">
+
+        <!-- Left section nav -->
+        <nav class="conn-nav">
+          <button class="conn-nav-item active" data-pane="faz">
+            <span class="cni-ico"><i class="bx bx-transfer"></i></span>
+            <span class="cni-text"><b>Integrations</b><small>FortiAnalyzer · Feed</small></span>
+          </button>
+          <button class="conn-nav-item" data-pane="enr">
+            <span class="cni-ico"><i class="bx bx-bulb"></i></span>
+            <span class="cni-text"><b>Enrichment</b><small>ip-api geo (free)</small></span>
+          </button>
+          <button class="conn-nav-item" data-pane="rep">
+            <span class="cni-ico"><i class="bx bx-bug-alt"></i></span>
+            <span class="cni-text"><b>Reputation</b><small>AbuseIPDB</small></span>
+          </button>
+          <button class="conn-nav-item" data-pane="block">
+            <span class="cni-ico"><i class="bx bx-block"></i></span>
+            <span class="cni-text"><b>Detection &amp; blocking</b><small>Block policy &amp; sweep</small></span>
+          </button>
+          <button class="conn-nav-item" data-pane="users">
+            <span class="cni-ico"><i class="bx bx-group"></i></span>
+            <span class="cni-text"><b>Users &amp; access</b><small>Accounts &amp; roles</small></span>
+          </button>
+          <button class="conn-nav-item" data-pane="data">
+            <span class="cni-ico"><i class="bx bx-import"></i></span>
+            <span class="cni-text"><b>Data</b><small>Backfill &amp; imports</small></span>
+          </button>
+          <button class="conn-nav-item" data-pane="ipallow">
+            <span class="cni-ico"><i class="bx bx-check-shield"></i></span>
+            <span class="cni-text"><b>IP allowlist</b><small>Never-block IPs feed</small></span>
+          </button>
+          <button class="conn-nav-item" data-pane="maint">
+            <span class="cni-ico"><i class="bx bx-wrench"></i></span>
+            <span class="cni-text"><b>Maintenance</b><small>Compact &amp; reflag</small></span>
+          </button>
+        </nav>
+
+        <!-- Right panes -->
+        <div class="conn-panes">
+
+          <!-- Integrations: FortiAnalyzer (source) + Feed output -->
+          <div class="conn-pane active" data-pane="faz">
+            <div class="conn-pane-head"><h4>Integrations <span class="info-i" tabindex="0" data-tip="The external plumbing: where failed-login logs come from (FortiAnalyzer) and the blocklist feed your FortiGates pull. Each section saves independently.">i</span></h4></div>
+            <p class="muted">Where logs come from and the blocklist feed FortiGates pull.</p>
+
+            <section class="set-group">
+              <header class="set-group-h"><span class="set-step">1</span> FortiAnalyzer
+                <span class="set-group-sub">failed-login log source</span>
+                <span class="set-group-actions">
+                  <button id="fazSave" class="btn btn-primary" title="Save the FortiAnalyzer connection (API key encrypted at rest)">Save</button>
+                  <button id="fazTest" class="btn btn-ghost" title="Run a live test logsearch to confirm the URL + API key work">Test connection</button>
+                  <span id="fazMsg" class="muted"></span>
+                </span></header>
+              <div class="conn-grid">
+                <label class="ud-field">FortiAnalyzer URL <span class="muted">(https://host-or-ip:port)</span>
+                  <input id="fazUrl" placeholder="https://10.0.0.5:443" autocomplete="off" /></label>
+                <label class="ud-field">ADOM
+                  <input id="fazAdom" placeholder="root" autocomplete="off" /></label>
+                <label class="ud-field">Device selector
+                  <input id="fazDevice" placeholder="All_FortiGate" autocomplete="off" /></label>
+                <label class="ud-field">API user <span class="muted">(label only)</span>
+                  <input id="fazUser" placeholder="sentinel-api" autocomplete="off" /></label>
+                <label class="ud-field">API key <span class="muted">(blank = keep stored)</span>
+                  <input id="fazKey" type="password" placeholder="••••••••" autocomplete="off" /></label>
+                <label class="ud-field">VPN type
+                  <select id="fazVpn"><option value="SslVpn">SSL-VPN</option><option value="IPsec">IPsec</option><option value="Both">Both (SSL-VPN + IPsec — migration)</option></select></label>
+                <label class="ud-field">Search timeout (s)
+                  <input id="fazTimeout" type="number" min="30" step="30" placeholder="300" /></label>
+                <label class="ud-field">Public feed base URL <span class="muted">(what your FortiGate connectors reach)</span>
+                  <input id="feedPublicBase" placeholder="https://blocklist.example.com" autocomplete="off"
+                         title="Public address the FortiGates pull the feeds from. The dashboard Threat-feeds list shows the copyable URLs using this base. Blank = use whatever address you opened the app on." /></label>
+                <label class="ud-field">Dashboard URL <span class="muted">(this app's own address — feed Open links &amp; email links)</span>
+                  <input id="feedDashUrl" placeholder="https://vpnsentinel.example.com" autocomplete="off"
+                         title="The app's reachable address. Drives the Open (↗) link in the dashboard Threat-feeds list and the links in notification emails. Blank = use whatever address you opened the app on." /></label>
+              </div>
+              <div class="actions set-activation">
+                <label class="muted swrow"><span class="switch"><input type="checkbox" id="fazEnabled" /><span class="slider"></span></span> Enable harvesting</label>
+                <label class="muted swrow" title="Accept a self-signed / IP-based certificate (skip TLS validation)."><span class="switch"><input type="checkbox" id="fazInsecure" /><span class="slider"></span></span> Allow self-signed cert</label>
+                <label class="muted swrow" title="Treat IPv6 as unsupported: drop IPv6 from the published feed AND from domain-lookup resolved IPs. Enable if your FortiGate threat-feed object only handles IPv4. Saved instantly."><span class="switch"><input type="checkbox" id="feedExcludeIpv6" /><span class="slider"></span></span> Exclude IPv6 (feed + lookups)</label>
+              </div>
+              <p id="fazStatus" class="muted set-mt-sm"></p>
+            </section>
+
+            <section class="set-group">
+              <header class="set-group-h"><span class="set-step">2</span> SSL-VPN alerts / probes
+                <span class="set-group-sub">ingest attackers probing the VPN portal &amp; auto-block scanners</span>
+                <span class="set-group-actions">
+                  <button id="probeSave" class="btn btn-primary" title="Save probe ingestion settings (ingest token encrypted at rest)">Save</button>
+                  <button id="probeDiag" class="btn btn-ghost" title="Run a read-only FAZ probe query (last 24h) to validate the filter/logtype — ingests nothing">Diagnose</button>
+                  <span id="probeMsg" class="muted"></span>
+                </span></header>
+              <div class="conn-grid">
+                <label class="ud-field">FAZ log type <span class="muted">(SSL-VPN alerts = event)</span>
+                  <input id="probeLogType" placeholder="event" autocomplete="off" /></label>
+                <label class="ud-field">FAZ filter
+                  <input id="probeFilter" placeholder='subtype=vpn and action="ssl-alert"' autocomplete="off"
+                         title="FortiAnalyzer logsearch filter selecting probe rows. Default = SSL-VPN alert events." /></label>
+                <label class="ud-field">Block after N alerts/probes <span class="muted">(volume, in window)</span>
+                  <input id="probeMinEvents" type="number" min="0" placeholder="40" /></label>
+                <label class="ud-field">…or N distinct ports <span class="muted">(true port scans)</span>
+                  <input id="probeMinPorts" type="number" min="0" placeholder="15" /></label>
+                <label class="ud-field">Window (minutes)
+                  <input id="probeWindow" type="number" min="1" placeholder="60" /></label>
+                <label class="ud-field">Probe-event retention (days)
+                  <input id="probeRetention" type="number" min="1" placeholder="14" /></label>
+                <label class="ud-field">Push ingest token <span class="muted">(blank = keep stored)</span>
+                  <input id="probeToken" type="password" placeholder="••••••••" autocomplete="off"
+                         title="Shared secret for POST /api/ingest/probe (X-Ingest-Token header). Blank token = push ingestion disabled." /></label>
+              </div>
+              <div class="actions set-activation">
+                <label class="muted swrow" title="Pull SSL-VPN alert / probe logs from FortiAnalyzer on the harvest schedule."><span class="switch"><input type="checkbox" id="probeEnabled" /><span class="slider"></span></span> Enable FortiAnalyzer probe pull</label>
+                <label class="muted swrow" title="Auto-block IPs that exceed the volume/port thresholds. Off = ingest + surface only."><span class="switch"><input type="checkbox" id="probeAutoBlock" /><span class="slider"></span></span> Auto-block scanners</label>
+              </div>
+              <p id="probeStatus" class="muted set-mt-sm"></p>
+            </section>
+          </div>
+
+          <!-- IP enrichment -->
+          <div class="conn-pane" data-pane="enr">
+            <div class="conn-pane-head">
+              <h4>Enrichment <span class="info-i" tabindex="0" data-tip="Resolve geo / ASN / ISP for offender IPs via ip-api.com (free, no key) in the background. IP reputation comes from AbuseIPDB — set its key under Reputation.">i</span></h4>
+              <div class="conn-pane-actions">
+                <span id="enrMsg" class="muted"></span>
+              </div>
+            </div>
+            <p class="muted">Country / ASN / ISP come from the free ip-api service; reputation from AbuseIPDB.</p>
+            <section class="set-group">
+              <header class="set-group-h">Run enrichment</header>
+            <div class="actions" style="align-items:center;margin-top:0;gap:16px;flex-wrap:wrap">
+              <button id="geoBackfill" class="btn btn-ghost" title="Fill CC/ASN for every IP missing it — server-side, in chunks, until none left (free ip-api). Tracked by the balloon.">Backfill CC / ASN now</button>
+              <button id="enrichAll" class="btn btn-primary" title="Enrich EVERY offender server-side: free geo/ASN/CC for all, then reputation. Runs in the background — the progress balloon follows you."><i class="bx bx-world"></i> Enrich ALL now (free)</button>
+              <span id="geoMsg" class="muted"></span>
+            </div>
+            <span id="repMsg" class="muted" style="font-size:12px;display:block;margin-top:4px"></span>
+            <p id="enrStatus" class="muted set-mt-sm"></p>
+            </section>
+          </div>
+
+          <!-- AbuseIPDB -->
+          <div class="conn-pane" data-pane="rep">
+            <div class="conn-pane-head"><h4>Reputation <span class="info-i" tabindex="0" data-tip="IP reputation from AbuseIPDB (confidence score + reports) informs the auto block-review and IP lookups. The key is encrypted at rest and never returned to this page. A free AbuseIPDB account includes a daily check allowance.">i</span></h4></div>
+            <section class="set-group">
+              <header class="set-group-h"><i class="bx bx-bug-alt"></i> AbuseIPDB
+                <span class="set-group-actions">
+                  <button id="aipSave" class="btn btn-primary" title="Save the AbuseIPDB API key">Save</button>
+                  <span id="aipMsg" class="muted"></span>
+                </span></header>
+              <div class="conn-grid">
+                <label class="ud-field">AbuseIPDB API key <span class="muted">(blank = keep stored)</span>
+                  <input id="aipKey" type="password" placeholder="AbuseIPDB API key" autocomplete="off" /></label>
+              </div>
+              <div class="actions set-activation">
+                <label class="muted swrow"><span class="switch"><input type="checkbox" id="aipEnabled" /><span class="slider"></span></span> Enable</label>
+              </div>
+              <p id="aipStatus" class="muted set-mt-sm"></p>
+            </section>
+          </div>
+
+          <!-- Detection & blocking -->
+          <div class="conn-pane" data-pane="block">
+            <div class="conn-pane-head">
+              <h4>Detection &amp; blocking <span class="info-i" tabindex="0" data-tip="The rules that graduate an IP to a block. Read each rule as a sentence and change the numbers in it. Changes apply on the next evaluation — no restart.">i</span></h4>
+              <div class="conn-pane-actions">
+                <button id="bpSave" class="btn btn-primary" title="Save (applies on the next evaluation, no restart)">Save policy</button>
+                <span id="bpMsg" class="muted"></span>
+              </div>
+            </div>
+            <p class="muted">When an IP gets blocked — edit the numbers in each rule.</p>
+
+            <div class="bp-rule">
+              <div class="bp-rule-title"><span class="num-badge">1</span>Repeat offender</div>
+              <p class="bp-sentence">Block an IP that fails at least
+                <input id="bpFail" type="number" min="1" class="bp-num" /> times,
+                across at least <input id="bpDays" type="number" min="1" class="bp-num" /> different day(s),
+                within the last <input id="bpWindow" type="number" min="1" class="bp-num" /> days.</p>
+            </div>
+
+            <div class="bp-rule">
+              <div class="bp-rule-title"><span class="num-badge">2</span>Lifetime shortcut</div>
+              <p class="bp-sentence">Also block any IP with at least
+                <input id="bpLife" type="number" min="0" class="bp-num" /> all-time failures.
+                <span class="muted">(0 = off — catches imported history regardless of the window.)</span></p>
+            </div>
+
+            <div class="bp-rule">
+              <div class="bp-rule-title"><span class="num-badge">3</span>Firewall spread</div>
+              <p class="bp-sentence">Also block any IP seen attacking at least
+                <input id="bpFw" type="number" min="0" class="bp-num" /> distinct firewalls.
+                <span class="muted">(0 = off — one IP spraying across many firewalls is a coordinated attacker.)</span></p>
+            </div>
+
+            <div class="bp-rule">
+              <div class="bp-rule-title"><span class="num-badge">4</span>Fast lane (burst)
+                <label class="bp-toggle swrow"><span class="switch"><input type="checkbox" id="bpFlEnabled" /><span class="slider"></span></span> enabled</label></div>
+              <p class="bp-sentence">Block for <input id="bpFlHours" type="number" min="1" class="bp-num" /> hour(s)
+                when an IP fails <input id="bpFlBurst" type="number" min="1" class="bp-num" /> times within
+                <input id="bpFlWindow" type="number" min="1" class="bp-num" /> minutes.</p>
+            </div>
+
+            <div class="bp-rule">
+              <div class="bp-rule-title"><span class="num-badge">5</span>Block duration</div>
+              <p class="bp-sentence">A repeat-offender / lifetime block lasts
+                <input id="bpDur" type="number" min="1" class="bp-num" /> months.</p>
+            </div>
+
+            <hr style="border:none;border-top:1px solid var(--line);margin:16px 0" />
+            <div class="bp-rule-title">One-time bulk sweep</div>
+            <p class="bp-sentence">Immediately block every watched IP with at least
+              <input id="swMin" type="number" min="1" value="25" class="bp-num" /> all-time failures (skips allowlisted).
+              <button id="swRun" class="btn btn-red" style="margin-left:8px" title="Block all watched IPs at or above the threshold right now"><i class="bx bx-block"></i> Block sweep now</button>
+              <span id="swMsg" class="muted"></span></p>
+          </div>
+
+          <!-- Users & access -->
+          <div class="conn-pane" data-pane="users">
+            <div class="conn-pane-head"><h4>Users &amp; access</h4></div>
+            <!-- Per-user detail view (hidden until a user is opened) -->
+            <div id="userDetail" class="admin-grid" style="display:none"></div>
+            <!-- List view -->
+            <div id="userList">
+              <div id="rolesRow" class="roles-grid"></div>
+              <section class="panel span-all">
+                <div class="panel-head"><h2>Users</h2>
+                  <div class="panel-head-r">
+                    <button id="usersExport" class="btn btn-ghost" title="Export the user list to CSV"><i class="bx bx-export"></i> Export</button>
+                    <button id="addToggle" class="btn btn-primary" title="Add a new dashboard user"><i class="bx bx-plus"></i> Add user</button>
+                  </div>
+                </div>
+                <div id="addForm" class="add-user" style="display:none">
+                  <div class="actions" style="flex-wrap:wrap">
+                    <input id="nfn" placeholder="First name" />
+                    <input id="nln" placeholder="Last name" />
+                    <input id="nem" type="email" placeholder="Corporate email" size="22" />
+                    <input id="nu" placeholder="Username" />
+                    <input id="np" type="password" placeholder="Password (min 10)" />
+                    <select id="nr"><option value="Analyst">Analyst</option><option value="Admin">Admin</option><option value="Viewer">Viewer (read-only)</option></select>
+                    <label class="muted swrow"><span class="switch"><input type="checkbox" id="nre" /><span class="slider"></span></span> Receive review emails</label>
+                    <button id="addBtn" class="btn btn-primary" title="Create the user">Add</button>
+                    <span id="msg" class="muted"></span>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table id="uTable"><thead><tr>
+                    <th>User</th><th>Email</th><th>Role</th><th>Status</th><th>Last login</th><th></th>
+                  </tr></thead><tbody></tbody></table>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <!-- Data -->
+          <div class="conn-pane" data-pane="data">
+            <div class="conn-pane-head"><h4>Data</h4>
+              <div class="conn-pane-actions data-pager">
+                <button type="button" class="btn dpg-btn active" data-dpage="1">1 · Backfill &amp; IP list</button>
+                <button type="button" class="btn dpg-btn" data-dpage="2">2 · Raw logs &amp; threat feed</button>
+                <button type="button" class="btn dpg-btn" data-dpage="3">3 · Consolidate block lists</button>
+                <button type="button" class="btn dpg-btn" data-dpage="4">4 · Bulk block</button>
+              </div>
+            </div>
+            <div class="dpage" data-dpage="1">
+            <div class="data-grid-2">
+              <section class="panel">
+                <div class="panel-head"><h2>Backfill from FortiAnalyzer <span class="info-i" tabindex="0" data-tip="Re-pull failed SSL-VPN logins for the last N days to confirm nothing was missed during a restart or outage. Safe to re-run — events dedupe on IP + time + user + firewall, so rows are never double-counted. The live harvester auto-resumes on its own, so this is for extra confidence or a gap longer than the auto-catch-up window.">i</span></h2></div>
+                <p class="muted">Re-pull the last N days to confirm nothing was missed. Safe to re-run.</p>
+                <div class="actions" style="align-items:center;flex-wrap:wrap">
+                  <label class="muted" for="bfDays">Re-pull last</label>
+                  <select id="bfDays">
+                    <option value="1">1 day</option><option value="2">2 days</option>
+                    <option value="3">3 days</option><option value="7">7 days</option>
+                  </select>
+                  <button id="backfillBtn" class="btn btn-primary" title="Re-pull and dedup the selected window from FortiAnalyzer">Backfill now</button>
+                  <span id="bfMsg" class="muted"></span>
+                </div>
+              </section>
+              <section class="panel ie-card">
+                <div class="panel-head"><h2><i class="bx bx-list-plus"></i> Import IP list <span class="info-i" tabindex="0" data-tip="One IP per line; optional columns ip,failures,country,asn. Lines starting with # are ignored. Bootstrap history that predates FortiAnalyzer's 30-day window. Dedupes — safe to re-run.">i</span></h2></div>
+                <div class="ie-grid">
+                  <div class="ie-main">
+                    <textarea id="impText" spellcheck="false"
+                      placeholder="203.0.113.10&#10;198.51.100.7,42,US,AS13335"></textarea>
+                  </div>
+                  <aside class="ie-side">
+                    <p class="muted" style="font-size:12px;margin-top:0">One IP per line (optional <code>ip,failures,country,asn</code>) or choose a file. Bootstrap pre-FortiAnalyzer history. Safe to re-run.</p>
+                    <label class="ie-upload" title="Choose a .txt / .csv file of IPs">
+                      <i class="bx bx-cloud-upload"></i><span>Choose a file…</span>
+                      <input type="file" id="impFile" accept=".txt,.csv" hidden />
+                    </label>
+                    <span id="impFileName" class="muted" style="font-size:12px"></span>
+                    <label class="muted swrow"><span class="switch"><input type="checkbox" id="impBlocked" /><span class="slider"></span></span> Import as active blocks</label>
+                    <label class="muted">Backdate days <input type="number" id="impDays" value="180" style="width:72px" /></label>
+                    <button id="impRun" class="btn btn-primary ie-go" title="Import the IPs"><i class="bx bx-import"></i> Import</button>
+                    <span id="impMsg" class="muted" style="font-size:12px"></span>
+                  </aside>
+                </div>
+              </section>
+            </div>
+            </div><!-- /dpage 1 -->
+            <div class="dpage" data-dpage="2" hidden>
+            <section class="panel span-all ie-card">
+              <div class="panel-head"><h2><i class="bx bx-import"></i> Import FortiAnalyzer raw logs <span class="info-i" tabindex="0" data-tip="Paste exported FortiAnalyzer/FortiGate raw log lines (key=value format), or choose a file. VPN login-failure lines import with their real timestamps and dedupe on IP + time + user + firewall — safe to re-import. Compacted afterwards; handles 20k+ rows.">i</span></h2></div>
+              <div class="ie-grid">
+                <div class="ie-main">
+                  <textarea id="rawText" spellcheck="false"
+                    placeholder="date=2026-06-10 time=14:35:35 id=... action=ssl-login-fail user=portal remip=1.2.3.4 ... itime_t=1781116525 devname=ATL-FW-101F"></textarea>
+                </div>
+                <aside class="ie-side">
+                  <p class="muted" style="font-size:12px;margin-top:0">Paste <code>key=value</code> log lines or choose a file. Safe to re-import.</p>
+                  <label class="ie-upload" title="Choose a .log / .txt / .csv export">
+                    <i class="bx bx-cloud-upload"></i><span>Choose a file…</span>
+                    <input type="file" id="rawFile" accept=".log,.txt,.csv" hidden />
+                  </label>
+                  <span id="rawFileName" class="muted" style="font-size:12px"></span>
+                  <button id="rawImport" class="btn btn-primary ie-go" title="Parse and import the raw log lines"><i class="bx bx-import"></i> Import logs</button>
+                  <span id="rawMsg" class="muted" style="font-size:12px"></span>
+                </aside>
+              </div>
+            </section>
+            <section class="panel span-all">
+              <div class="panel-head"><h2>Threat-feed import <span class="info-i" tabindex="0" data-tip="Add public feeds (IPs/CIDRs and/or domains; # and ; comments ignored). Per feed, pick an Action: Block routes IPs to the blocklist (domains are detected but skipped — domain blocking is off); Allow routes IPs to the IP allowlist (domains skipped). Test detects what a feed contains before you run it. Each runs on its own schedule. Big blast radius — OFF by default.">i</span></h2></div>
+              <p class="muted">Add public blocklists; each fetches on its own schedule, dedupes, enriches, and auto-blocks. <b>OFF by default.</b></p>
+              <div class="actions" style="align-items:center;flex-wrap:wrap;gap:10px">
+                <label class="muted swrow"><span class="switch"><input type="checkbox" id="tfToggle" /><span class="slider"></span></span> Enable threat-feed import</label>
+                <input id="tfSearch" class="peri-search" placeholder="Search name / URL…" autocomplete="off" />
+                <button id="tfSave" class="btn btn-primary">Save feeds</button>
+                <button id="tfRunAll" class="btn btn-ghost" title="Import all enabled feeds into the block list now (bypasses the schedule)"><i class="bx bx-down-arrow-circle"></i> Run all now</button>
+                <span id="tfMsg" class="muted"></span>
+              </div>
+              <table class="mini-table" id="tfTable"><thead><tr>
+                <th style="width:24px"></th><th>Name</th><th>URL</th><th style="width:80px">Every (h)</th>
+                <th style="width:92px">Action</th><th style="width:44px">On</th><th>Last run</th><th style="width:120px"></th></tr></thead>
+                <tbody id="tfRows"></tbody></table>
+              <div id="tfPager" class="pager"></div>
+              <div class="actions" style="margin-top:8px;align-items:center">
+                <button id="tfAdd" class="btn">+ Add feed</button>
+                <span class="muted" style="font-size:12px">e.g. <code>https://raw.githubusercontent.com/stamparm/ipsum/master/levels/3.txt</code></span>
+              </div>
+            </section>
+            </div><!-- /dpage 2 -->
+
+            <div class="dpage" data-dpage="3" hidden>
+            <section class="panel span-all">
+              <div class="panel-head"><h2>Consolidate block lists <span class="info-i" tabindex="0" data-tip="Cross-references a block list against Sentinel's confirmed attackers (free — no reputation spend). Produces one surgical list of confirmed attacker IPs (no whole-network ranges); ranges with a confirmed attacker inside are 'live' (their specific IPs are kept), ranges with no activity are held for review, never auto-dropped. Runs server-side.">i</span></h2></div>
+              <p class="muted">Build one vetted list of real attacker IPs by cross-referencing a block list against Sentinel's confirmed attackers. Network <b>ranges</b> aren't carried forward — only the confirmed hosts inside them; ranges with no activity are held for review, never unblocked. Runs server-side; the progress balloon follows you.</p>
+              <p class="muted" style="font-size:12px;margin-top:0">Upload a block list (IPs and/or CIDR, one per line; <code>#</code>/<code>;</code> comments ignored) to add another database, or consolidate the firewall list already on the server.</p>
+              <label class="ie-upload" title="Choose a .txt / .csv / .list block-list file">
+                <i class="bx bx-cloud-upload"></i><span id="consFileName">Choose a file…</span>
+                <input id="consFile" type="file" accept=".txt,.csv,.list,text/plain" hidden />
+              </label>
+              <div class="actions act-right">
+                <button id="consUpload" class="btn btn-primary"><i class="bx bx-upload"></i> Upload &amp; consolidate</button>
+                <span id="consMsg" class="muted"></span>
+              </div>
+              <div id="consResult" style="margin-top:10px"></div>
+            </section>
+            </div><!-- /dpage 3 -->
+
+            <div class="dpage" data-dpage="4" hidden>
+              <section class="panel span-all">
+                <div class="panel-head"><h2><i class="bx bx-block"></i> Bulk blacklist (block now) <span class="info-i" tabindex="0" data-tip="Upload a file of IPs/CIDRs to block immediately — they enter the FortiGate feed. Allowlisted and private/reserved IPs are skipped. Runs server-side; idempotent.">i</span></h2></div>
+                <p class="muted" style="font-size:12px;margin-top:0">Block a list of known-bad IPs now → they enter the feed. One IP or CIDR per line. Allowlisted &amp; private IPs are skipped automatically.</p>
+                <p class="muted" style="font-size:12px"><i class="bx bx-info-circle"></i> To <b>allow</b>list IPs (never block), use <b>Settings → IP allowlist → Bulk import</b>.</p>
+                <label class="ie-upload" title="Choose a .txt / .csv / .list blocklist file">
+                  <i class="bx bx-cloud-upload"></i><span id="blockFileName">Choose a file…</span>
+                  <input id="blockFile" type="file" accept=".txt,.csv,.list,text/plain" hidden />
+                </label>
+                <div class="actions act-right">
+                  <button id="blockUpload" class="btn btn-red"><i class="bx bx-upload"></i> Upload &amp; block</button>
+                  <span id="blockMsg" class="muted" style="font-size:12px"></span>
+                </div>
+              </section>
+            </div><!-- /dpage 4 -->
+          </div>
+
+          <!-- IP allowlist -->
+          <div class="conn-pane" data-pane="ipallow">
+            <div class="conn-pane-head">
+              <h4>IP allowlist <span class="info-i" tabindex="0" data-tip="IPs / CIDRs that must NEVER be blocked, served as a plain-text feed for a FortiGate IP-address threat-feed connector. Add or bulk-import (e.g. CISA / DHS scanner ranges); investigate any entry against offender history + AbuseIPDB reputation.">i</span></h4>
+              <div class="conn-pane-actions">
+                <a class="btn btn-ghost" href="/feed/allowlist-ip.txt" target="_blank" rel="noopener" title="Open the served feed"><i class="bx bx-link-external"></i> View feed</a>
+              </div>
+            </div>
+            <p class="muted">Never-block IPs, served at <code>/feed/allowlist-ip.txt</code> for a FortiGate IP-address threat-feed object.</p>
+
+            <section class="set-group">
+              <header class="set-group-h"><span class="set-step"><i class="bx bx-shield-quarter"></i></span> Allow an authorized scanner by domain
+                <span class="set-group-sub">match probing IPs by reverse-DNS → allowlist &amp; unblock</span></header>
+              <p class="muted" style="margin-top:0">Enter a vendor domain (e.g. <code>watchtowr.com</code>). Sentinel resolves it AND matches offender IPs whose reverse-DNS belongs to the domain (e.g. <code>probe-g042.outbound.watchtowr.com</code> — works even when the scanner runs on AWS), then allowlists them and clears any active block. Remembered &amp; re-applied every 6h so rotated IPs stay allowed.</p>
+              <div class="conn-grid">
+                <label class="ud-field"><span class="fl">Scanner domain <i class="fh">e.g. watchtowr.com</i></span>
+                  <input id="scanDomainInput" placeholder="watchtowr.com" autocomplete="off" /></label>
+              </div>
+              <div class="actions set-mt-sm">
+                <button id="scanDomainBtn" class="btn btn-primary"><i class="bx bx-shield-quarter"></i> Allowlist by domain</button>
+                <button id="scanApplyAllBtn" class="btn btn-ghost" title="Re-apply all remembered scanner domains now (catches rotated IPs)">Re-apply all</button>
+                <span id="scanDomainMsg" class="muted"></span>
+              </div>
+              <div id="scanDomainList" class="muted" style="margin-top:8px;font-size:12px"></div>
+            </section>
+
+            <section class="set-group">
+              <header class="set-group-h"><span class="set-step">1</span> Add an IP / CIDR</header>
+              <div class="conn-grid">
+                <label class="ud-field"><span class="fl">IP or CIDR <i class="fh">e.g. 203.0.113.7 or 198.51.100.0/24</i></span>
+                  <input id="ipAddInput" placeholder="203.0.113.7" autocomplete="off" /></label>
+                <label class="ud-field"><span class="fl">Reason <i class="fh">optional</i></span>
+                  <input id="ipAddReason" placeholder="e.g. office egress" autocomplete="off" /></label>
+              </div>
+              <div class="actions set-mt-sm">
+                <button id="ipAddBtn" class="btn btn-primary"><i class="bx bx-plus"></i> Add to allowlist</button>
+                <span id="ipAddMsg" class="muted"></span>
+              </div>
+            </section>
+
+            <section class="set-group">
+              <header class="set-group-h"><span class="set-step">2</span> Bulk import
+                <span class="set-group-sub">one IP / CIDR per line · comments ignored</span></header>
+              <p class="muted" style="margin-top:0">For trusted scanners like <b>CISA / DHS</b>. One IP or CIDR per line; <code>#</code>/<code>;</code> comments ignored. Added IPs are never blocked and any active block on them is cleared. Runs server-side; safe to re-run.</p>
+              <label class="ie-upload" title="Choose a .txt / .csv / .list file of IPs">
+                <i class="bx bx-cloud-upload"></i><span id="ipFileName">Choose a file…</span>
+                <input id="ipFile" type="file" accept=".txt,.csv,.list,text/plain" hidden />
+              </label>
+              <label class="ud-field set-mt-sm"><span class="fl">Reason <i class="fh">stored with each imported IP</i></span>
+                <input id="ipBulkReason" placeholder="e.g. CISA / DHS Vulnerability Management" autocomplete="off" /></label>
+              <div class="actions set-mt-sm">
+                <button id="ipBulkBtn" class="btn btn-primary"><i class="bx bx-upload"></i> Import file</button>
+                <span id="ipBulkMsg" class="muted"></span>
+              </div>
+            </section>
+
+            <section class="set-group">
+              <header class="set-group-h"><span class="set-step">3</span> Allowlisted IPs
+                <span class="set-group-sub" id="ipCount">0 entries</span>
+                <span class="set-group-actions">
+                  <input id="ipSearch" class="peri-search" placeholder="Search IP / reason / who…" autocomplete="off" />
+                </span></header>
+              <div class="table-wrap">
+                <table id="ipTable"><thead><tr>
+                  <th>IP / CIDR</th><th>Reason</th><th>Added by</th><th>When</th><th></th>
+                </tr></thead><tbody></tbody></table>
+              </div>
+            </section>
+          </div>
+
+          <!-- Maintenance -->
+          <div class="conn-pane" data-pane="maint">
+            <div class="conn-pane-head"><h4>Maintenance</h4></div>
+            <p class="muted">Database housekeeping — every action here is safe to run anytime.</p>
+
+            <section class="set-group">
+              <header class="set-group-h"><span class="set-step">1</span> Database size
+                <span class="set-group-sub">storage &amp; row counts</span>
+                <span class="set-group-actions">
+                  <button id="dbStatsRefresh" class="btn btn-ghost" title="Refresh the size + row counts"><i class="bx bx-refresh"></i> Refresh</button>
+                  <span class="info-i" tabindex="0" data-tip="Raw login-failure rows are pruned after the retention window (appsettings: Sentinel:Retention); the file is auto-VACUUMed nightly after a prune. Other tables are kept long-term. Free pages = space already emptied by deletes; Compact (VACUUM) also defragments the file, so it can free more than that even when Free pages reads 0.">i</span>
+                </span></header>
+              <div id="dbStats" class="muted">Loading…</div>
+            </section>
+
+            <section class="set-group">
+              <header class="set-group-h"><span class="set-step">2</span> Maintenance actions
+                <span class="set-group-sub">run on demand</span></header>
+              <div class="maint-action">
+                <div class="maint-action-txt">
+                  <div class="maint-action-h">Compact database <span class="info-i" tabindex="0" data-tip="Compact the store: dedup failed-login rows on their natural key (IP + time + user + firewall), recompute every offender's counters, clear the now-unused source log ids, then reclaim disk with VACUUM. Runs automatically after each raw-log import — use this to clean up on demand. Safe to run anytime.">i</span></div>
+                  <p class="muted">Dedup failed-login rows, recompute every offender's counters, and reclaim disk space. Runs automatically after each raw-log import.</p>
+                </div>
+                <div class="maint-action-do">
+                  <span id="compactMsg" class="muted"></span>
+                  <button id="compactBtn" class="btn btn-primary" title="Dedup, recompute, clear log ids and reclaim disk space"><i class="bx bx-data"></i> Compact now</button>
+                </div>
+              </div>
+              <div class="maint-action">
+                <div class="maint-action-txt">
+                  <div class="maint-action-h">Recompute threat flags <span class="info-i" tabindex="0" data-tip="Recomputes the Recent abuse / Bot infrastructure flags for every already-enriched IP from its stored classification + categories — no API calls, costs nothing. Fixes IPs enriched before the threat-verdict fix. Only ever turns flags on.">i</span></div>
+                  <p class="muted">Rebuild <b>Recent abuse</b> / <b>Bot</b> flags from already-stored enrichment data. Free — no API calls.</p>
+                </div>
+                <div class="maint-action-do">
+                  <span id="reflagMsg" class="muted"></span>
+                  <button id="reflagBtn" class="btn btn-primary" title="Recompute Recent-abuse / Bot flags from stored data (free, no API)"><i class="bx bx-flag"></i> Recompute</button>
+                </div>
+              </div>
+              <div class="maint-action">
+                <div class="maint-action-txt">
+                  <div class="maint-action-h">Backup database <span class="info-i" tabindex="0" data-tip="Writes a consistent single-file snapshot of committed state (SQLite VACUUM INTO) to App_Data — no downtime, no lock on your work. This is the safe thing to capture before server maintenance or a risky change. The file lands in App_Data as sentinel-backup-<timestamp>.db.">i</span></div>
+                  <p class="muted">Consistent single-file snapshot (<code>VACUUM INTO</code>) to <code>App_Data</code> — no downtime. Grab this before server maintenance.</p>
+                </div>
+                <div class="maint-action-do">
+                  <span id="backupMsg" class="muted"></span>
+                  <button id="backupBtn" class="btn btn-primary" title="Snapshot the DB to a timestamped file in App_Data"><i class="bx bx-save"></i> Backup now</button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Edit-user modal -->
+  <div id="editModal" class="modal" hidden>
+    <div class="modal-card" style="width:min(620px,100%)">
+      <div class="modal-head">
+        <h2 id="emTitle">Edit user</h2>
+        <button id="emClose" class="btn btn-ghost" aria-label="Close" title="Close"><i class="bx bx-x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="em-grid">
+          <label class="ud-field">First name<input id="emFn" /></label>
+          <label class="ud-field">Last name<input id="emLn" /></label>
+          <label class="ud-field">Username<input id="emUser" disabled /></label>
+          <label class="ud-field">Email<input id="emEm" type="email" /></label>
+          <label class="ud-field">Role<select id="emRole"></select></label>
+          <label class="ud-check swrow" style="align-self:end"><span class="switch"><input type="checkbox" id="emRev" /><span class="slider"></span></span> Receive review emails</label>
+        </div>
+        <div class="actions" style="margin-top:16px;align-items:center">
+          <span id="emMsg" class="muted" style="margin-right:auto"></span>
+          <button id="emCancel" class="btn">Cancel</button>
+          <button id="emSave" class="btn btn-primary">Save changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IP allowlist investigation modal -->
+  <div id="ipInvModal" class="modal" hidden>
+    <div class="modal-card" style="width:min(640px,100%)">
+      <div class="modal-head">
+        <h2 id="ipInvTitle">Investigate</h2>
+        <button id="ipInvClose" class="btn btn-ghost" aria-label="Close" title="Close"><i class="bx bx-x"></i></button>
+      </div>
+      <div class="modal-body" id="ipInvBody"></div>
+    </div>
+  </div>
+
+  <script defer src="tooltip.js?v=20260619e"></script>
+  <script defer src="import-progress.js?v=20260627a"></script>
+  <script defer src="list-import-progress.js?v=20260627a"></script>
+  <script defer src="backfill-progress.js?v=20260625a"></script>
+  <script defer src="consolidate-progress.js?v=20260625b"></script>
+  <script defer src="bulkip-progress.js?v=20260625b"></script>
+  <script defer src="enrichall-progress.js?v=20260629c"></script>
+  <script defer src="enrich-progress.js?v=20260614u"></script>
+  <script defer src="dropdown.js?v=20260626a"></script>
+  <script defer src="admin.js?v=20260708a"></script>
+</body>
+</html>
