@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🛡️ VpnSentinel
+# VpnSentinel
 
 ### Your FortiGate SSL-VPN is getting brute-forced right now. VpnSentinel bans the IPs before you wake up.
 
@@ -42,19 +42,19 @@ watches the auth stream for you and slams the door on the offenders — no SIEM,
 
 ## What it does
 
-- **🚫 Automatic auto-block** — an offending IP is blocked the moment it crosses your thresholds: raw failure
+- **Automatic auto-block** — an offending IP is blocked the moment it crosses your thresholds: raw failure
   **count**, sustained multi-day **persistence**, short-window **burst** (fast-lane), or **spray** across
   multiple firewalls. Every threshold is yours to set.
-- **🔁 Firewall-native feed** — serves a plain-text IP block/allow list over HTTP(S) that a FortiGate
+- **Firewall-native feed** — serves a plain-text IP block/allow list over HTTP(S) that a FortiGate
   **external threat-feed connector pulls directly**. Your perimeter enforces; VpnSentinel decides.
-- **🌍 Free enrichment, optional** — country / ASN / ISP via [ip-api](https://ip-api.com) (keyless), plus
+- **Free enrichment, optional** — country / ASN / ISP via [ip-api](https://ip-api.com) (keyless), plus
   IP-reputation scoring from [AbuseIPDB](https://www.abuseipdb.com) if you drop in a free API key. Nothing
   paid, nothing required.
-- **📊 Live dashboard** — attack counts, per-country / per-ASN / per-ISP breakdowns, username analytics, and a
+- **Live dashboard** — attack counts, per-country / per-ASN / per-ISP breakdowns, username analytics, and a
   searchable offender view. Local username/password login — no SSO, no external identity provider.
-- **📥 Ingest that fits your stack** — FortiGate / FortiAnalyzer login events, direct syslog, and bulk import.
-- **🕵️ Probe detection** — optional SSL-VPN port-scan / probe ingestion and auto-block.
-- **📝 Audit log** — every administrative action is recorded and reviewable.
+- **Ingest that fits your stack** — FortiGate / FortiAnalyzer login events, direct syslog, and bulk import.
+- **Probe detection** — optional SSL-VPN port-scan / probe ingestion and auto-block.
+- **Audit log** — every administrative action is recorded and reviewable.
 
 ## How it works
 
@@ -122,7 +122,7 @@ Found a vulnerability? See [SECURITY.md](SECURITY.md).
 ## Contributing
 
 Issues and PRs welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). If VpnSentinel saved you a bad morning,
-a ⭐ helps other FortiGate admins find it.
+a GitHub star helps other FortiGate admins find it.
 
 ## License
 
