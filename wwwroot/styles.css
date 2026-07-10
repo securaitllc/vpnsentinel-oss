@@ -593,7 +593,7 @@ select:focus, select:focus-visible { outline: none; border-color: var(--accent);
   color: var(--text); background: var(--panel2); border: 1px solid var(--line);
   border-radius: 999px; padding: 7px 12px; justify-content: center;
   font-family: inherit; appearance: none; cursor: default; }
-.userchip::before { content: "👤"; }
+.userchip::before { content: ""; }
 .userchip.is-admin { cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
 .userchip.is-admin::before { content: none; }
 .userchip.is-admin:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }

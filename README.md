@@ -21,19 +21,6 @@ optional, free IP-reputation lookups you turn on yourself._
 
 ---
 
-## Screenshots
-
-> _The dashboard catching a live credential-stuffing burst — attackers scored and auto-blocked, feed updated._
-
-![VpnSentinel dashboard](docs/screenshots/dashboard.svg)
-
-<p align="center"><sub>Offender table · per-country / ASN / ISP breakdowns · block policy you control</sub></p>
-
-<!-- The image above is a placeholder wireframe. Drop a real capture at docs/screenshots/dashboard.png
-     and change the src above to dashboard.png — see docs/screenshots/README.md. -->
-
----
-
 ## Who it's for
 
 A small NOC or IT team running **1–100 FortiGates** with no dedicated SOC. Your SSL-VPN is internet-facing,

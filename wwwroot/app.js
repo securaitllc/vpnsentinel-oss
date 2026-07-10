@@ -398,7 +398,7 @@ async function openUsernameDetail(username, allTime = false) {
 
   const kv = [
     ["Total attempts", d.attempts], ["Distinct source IPs", d.distinctIps],
-    ["Password spray", d.spray ? "⚠ likely" : "no"],
+    ["Password spray", d.spray ? "likely" : "no"],
     ["First seen", fmt(d.firstSeen)], ["Last seen", fmt(d.lastSeen)],
   ].map(([k, v]) => `<div class="item"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join("");
 
